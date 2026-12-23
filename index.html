@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | الأسرّة الفاضية والأسعار في مستشفيات مصر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <div class="brand-title">شوف قبلها</div>
+          <div class="brand-subtitle">متابعة الأسرّة الفاضية والأسعار بشفافية</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="adminOpenBtn" class="btn">🏥 تحديث مستشفى (تجريبي)</button>
+        <button id="themeToggle" class="btn" aria-label="تبديل المظهر">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">الوضع الليلي</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>اعرف الأسرّة الفاضية والأسعار والتفاصيل الكاملة قبل ما تتحرك</h1>
+      <p>ابحث باسم المستشفى أو المنطقة أو التخصص وشوف فوراً الأسرّة المتاحة في كل قسم، سعر الليلة، التأمين المطلوب، رسوم الطوارئ، والأجهزة المتوفرة.</p>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="اكتب اسم المستشفى أو المنطقة (مثلاً: دار الفؤاد، 57357، مجدي يعقوب، سموحة...)"
+        />
+      </div>
+    </section>
+
+    <section class="stats-bar">
+      <div class="stat-card">
+        <span id="statHospitals" class="stat-value">0</span>
+        <span class="stat-label">مستشفى مطابقة للبحث</span>
+      </div>
+      <div class="stat-card">
+        <span id="statIcu" class="stat-value">0</span>
+        <span class="stat-label">سرير عناية مركزة متاح الآن</span>
+      </div>
+      <div class="stat-card">
+        <span id="statRegular" class="stat-value">0</span>
+        <span class="stat-label">غرفة عادية متاحة الآن</span>
+      </div>
+      <div class="stat-card">
+        <span id="statVentilators" class="stat-value">0</span>
+        <span class="stat-label">جهاز تنفس صناعي متاح</span>
+      </div>
+    </section>
+
+    <section class="filters-panel">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="govFilter">المحافظة</label>
+          <select id="govFilter">
+            <option value="all">كل المحافظات</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="typeFilter">نوع المستشفى</label>
+          <select id="typeFilter">
+            <option value="all">الكل</option>
+            <option value="خاص">خاص</option>
+            <option value="استثماري">استثماري</option>
+            <option value="حكومي">حكومي</option>
+            <option value="جامعي">جامعي</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="specialtyFilter">التخصص الطبي</label>
+          <select id="specialtyFilter">
+            <option value="all">كل التخصصات</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="deptFilter">القسم / الغرفة</label>
+          <select id="deptFilter">
+            <option value="icu">العناية المركزة (ICU)</option>
+            <option value="ccu">عناية القلب (CCU)</option>
+            <option value="intermediate">العناية المتوسطة</option>
+            <option value="regular">غرفة عادية فردية</option>
+            <option value="shared">غرفة مشتركة</option>
+            <option value="vip">جناح VIP</option>
+            <option value="nicu">حضّانات الأطفال</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <div class="price-header">
+            <label for="priceRange">أقصى سعر لليلة</label>
+            <span id="priceValue" class="price-badge">12,000 ج.م</span>
+          </div>
+          <input type="range" id="priceRange" min="0" max="12000" step="250" value="12000" />
+        </div>
+
+        <div class="filter-group">
+          <label for="sortBy">ترتيب النتائج</label>
+          <select id="sortBy">
+            <option value="updated">الأحدث تحديثاً</option>
+            <option value="price_asc">الأقل سعراً</option>
+            <option value="beds_desc">الأكثر أسرّة متاحة</option>
+            <option value="rating_desc">الأعلى تقييماً</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filters-footer">
+        <label class="checkbox-row">
+          <input type="checkbox" id="availableOnly" />
+          <span>عرض المستشفيات اللي فيها أسرّة متاحة فقط في القسم المختار</span>
+        </label>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span id="resultsCount" class="results-count"></span>
+          <button id="resetBtn" class="btn">إعادة ضبط الفلاتر</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="hospitalsGrid" class="hospitals-grid"></section>
+  </main>
+
+  <!-- Hospital Details Modal -->
+  <div id="detailModal" class="modal-backdrop">
+    <div id="detailContent" class="modal"></div>
+  </div>
+
+  <!-- Hospital Admin Demo Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>لوحة تحكم المستشفى (تجريبي)</h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">جرّب تعديل عدد الأسرّة الفاضية وشوف التحديث الفوري في الموقع</p>
+        </div>
+        <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div class="filter-group" style="margin-bottom: 16px;">
+        <label for="adminHospitalSelect">اختر المستشفى</label>
+        <select id="adminHospitalSelect"></select>
+      </div>
+
+      <div id="adminDeptsContainer"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
