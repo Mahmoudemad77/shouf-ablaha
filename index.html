@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
   <title>شوف قبلها | الأسرّة الفاضية والأسعار في مستشفيات مصر</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -16,14 +19,15 @@
       <div class="brand">
         <div class="brand-icon">+</div>
         <div>
-          <div class="brand-title">شوف قبلها</div>
-          <div class="brand-subtitle">متابعة الأسرّة الفاضية والأسعار بشفافية</div>
+          <div id="brandTitle" class="brand-title">شوف قبلها</div>
+          <div id="brandSubtitle" class="brand-subtitle">متابعة الأسرّة الفاضية والأسعار بشفافية</div>
         </div>
       </div>
 
       <div class="nav-actions">
-        <button id="geoBtn" class="btn" title="ترتيب حسب الأقرب لموقعك">📍 الأقرب لموقعي</button>
-        <button id="adminOpenBtn" class="btn">🏥 تحديث مستشفى</button>
+        <button id="geoBtn" class="btn" title="ترتيب حسب الأقرب لموقعك">📍 <span id="geoLabel">الأقرب لموقعي</span></button>
+        <button id="adminOpenBtn" class="btn">🏥 <span id="adminBtnLabel">تحديث مستشفى</span></button>
+        <button id="langToggle" class="btn" aria-label="Switch language">🌐 <span id="langLabel">EN</span></button>
         <button id="themeToggle" class="btn" aria-label="تبديل المظهر">
           <span id="themeIcon">🌙</span>
           <span id="themeLabel">الوضع الليلي</span>
@@ -34,9 +38,9 @@
 
   <main class="container">
     <section class="hero">
-      <div class="hero-badge">⚡ تحديث لحظي لأسرّة الطوارئ والأسعار في مصر</div>
-      <h1>اعرف الأسرّة الفاضية والأسعار قبل ما تتحرك</h1>
-      <p>ابحث باسم المستشفى أو المنطقة أو التخصص، قارن بين المستشفيات، واحسب التكلفة التقديرية لإقامتك قبل ما توصل.</p>
+      <div id="heroBadge" class="hero-badge">⚡ تحديث لحظي لأسرّة الطوارئ والأسعار في مصر</div>
+      <h1 id="heroTitle">اعرف الأسرّة الفاضية والأسعار قبل ما تتحرك</h1>
+      <p id="heroDesc">ابحث باسم المستشفى أو المنطقة أو التأمين الطبي، قارن بين المستشفيات، واحسب التكلفة التقديرية أو اطلب حجز سرير طوارئ قبل ما توصل.</p>
 
       <div class="search-box">
         <span class="search-icon">🔍</span>
@@ -48,43 +52,43 @@
       </div>
 
       <div class="quick-presets">
-        <button class="preset-chip" data-preset="icu_now">🚨 عناية مركزة متاحة الآن</button>
-        <button class="preset-chip" data-preset="nicu_now">👶 حضّانات متاحة</button>
-        <button class="preset-chip" data-preset="free">🏛️ مجاني / نفقة دولة</button>
-        <button class="preset-chip" data-preset="favorites">❤️ المفضلة (<span id="favCount">0</span>)</button>
+        <button class="preset-chip" data-preset="icu_now">🚨 <span data-i18n="presetIcu">عناية مركزة متاحة الآن</span></button>
+        <button class="preset-chip" data-preset="nicu_now">👶 <span data-i18n="presetNicu">حضّانات متاحة</span></button>
+        <button class="preset-chip" data-preset="free">🏛️ <span data-i18n="presetFree">مجاني / نفقة دولة</span></button>
+        <button class="preset-chip" data-preset="favorites">❤️ <span data-i18n="presetFav">المفضلة</span> (<span id="favCount">0</span>)</button>
       </div>
     </section>
 
     <section class="stats-bar">
       <div class="stat-card">
         <span id="statHospitals" class="stat-value">0</span>
-        <span class="stat-label">مستشفى مطابقة للبحث</span>
+        <span id="statHospitalsLabel" class="stat-label">مستشفى مطابقة للبحث</span>
       </div>
       <div class="stat-card">
         <span id="statIcu" class="stat-value">0</span>
-        <span class="stat-label">سرير عناية مركزة متاح الآن</span>
+        <span id="statIcuLabel" class="stat-label">سرير عناية مركزة متاح الآن</span>
       </div>
       <div class="stat-card">
         <span id="statRegular" class="stat-value">0</span>
-        <span class="stat-label">غرفة عادية متاحة الآن</span>
+        <span id="statRegularLabel" class="stat-label">غرفة عادية متاحة الآن</span>
       </div>
       <div class="stat-card">
         <span id="statVentilators" class="stat-value">0</span>
-        <span class="stat-label">جهاز تنفس صناعي متاح</span>
+        <span id="statVentilatorsLabel" class="stat-label">جهاز تنفس صناعي متاح</span>
       </div>
     </section>
 
     <section class="filters-panel">
       <div class="filters-grid">
         <div class="filter-group">
-          <label for="govFilter">المحافظة</label>
+          <label for="govFilter" data-i18n="lblGov">المحافظة</label>
           <select id="govFilter">
             <option value="all">كل المحافظات</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label for="typeFilter">نوع المستشفى</label>
+          <label for="typeFilter" data-i18n="lblType">نوع المستشفى</label>
           <select id="typeFilter">
             <option value="all">الكل</option>
             <option value="خاص">خاص</option>
@@ -95,14 +99,21 @@
         </div>
 
         <div class="filter-group">
-          <label for="specialtyFilter">التخصص الطبي</label>
+          <label for="specialtyFilter" data-i18n="lblSpecialty">التخصص الطبي</label>
           <select id="specialtyFilter">
             <option value="all">كل التخصصات</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label for="deptFilter">القسم / الغرفة</label>
+          <label for="insuranceFilter" data-i18n="lblInsurance">شركة التأمين الطبي</label>
+          <select id="insuranceFilter">
+            <option value="all">كل شركات التأمين</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="deptFilter" data-i18n="lblDept">القسم / الغرفة</label>
           <select id="deptFilter">
             <option value="icu">العناية المركزة (ICU)</option>
             <option value="ccu">عناية القلب (CCU)</option>
@@ -116,14 +127,14 @@
 
         <div class="filter-group">
           <div class="price-header">
-            <label for="priceRange">أقصى سعر لليلة</label>
+            <label for="priceRange" data-i18n="lblMaxPrice">أقصى سعر لليلة</label>
             <span id="priceValue" class="price-badge">12,000 ج.م</span>
           </div>
           <input type="range" id="priceRange" min="0" max="12000" step="250" value="12000" />
         </div>
 
         <div class="filter-group">
-          <label for="sortBy">ترتيب النتائج</label>
+          <label for="sortBy" data-i18n="lblSort">ترتيب النتائج</label>
           <select id="sortBy">
             <option value="updated">الأحدث تحديثاً</option>
             <option value="price_asc">الأقل سعراً</option>
@@ -137,16 +148,16 @@
       <div class="filters-footer">
         <label class="checkbox-row">
           <input type="checkbox" id="availableOnly" />
-          <span>عرض المستشفيات اللي فيها أسرّة متاحة فقط في القسم المختار</span>
+          <span id="availOnlyLabel">عرض المستشفيات اللي فيها أسرّة متاحة فقط في القسم المختار</span>
         </label>
 
         <div class="view-and-reset">
           <div class="view-toggle" role="group" aria-label="طريقة العرض">
-            <button id="gridViewBtn" class="view-btn active">📋 البطاقات</button>
-            <button id="mapViewBtn" class="view-btn">🗺️ الخريطة</button>
+            <button id="gridViewBtn" class="view-btn active">📋 <span data-i18n="viewGrid">البطاقات</span></button>
+            <button id="mapViewBtn" class="view-btn">🗺️ <span data-i18n="viewMap">الخريطة</span></button>
           </div>
           <span id="resultsCount" class="results-count"></span>
-          <button id="resetBtn" class="btn">إعادة ضبط</button>
+          <button id="resetBtn" class="btn" data-i18n="btnReset">إعادة ضبط</button>
         </div>
       </div>
     </section>
@@ -162,17 +173,17 @@
   <div id="compareBar" class="compare-bar hidden">
     <div class="container compare-bar-inner">
       <div>
-        <strong>⚖️ مقارنة المستشفيات:</strong>
+        <strong id="compareBarTitle">⚖️ مقارنة المستشفيات:</strong>
         <span id="compareCountText">0 / 3 مختارة</span>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button id="openCompareBtn" class="btn btn-primary" disabled>قارن الآن</button>
-        <button id="clearCompareBtn" class="btn">مسح</button>
+        <button id="openCompareBtn" class="btn btn-primary" disabled data-i18n="btnCompareNow">قارن الآن</button>
+        <button id="clearCompareBtn" class="btn" data-i18n="btnClear">مسح</button>
       </div>
     </div>
   </div>
 
-  <!-- Hospital Details Modal (with Cost Estimator & Share) -->
+  <!-- Hospital Details Modal (with Cost Estimator, Bed Hold Request & Share) -->
   <div id="detailModal" class="modal-backdrop">
     <div id="detailContent" class="modal"></div>
   </div>
@@ -187,14 +198,14 @@
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h2>لوحة تحكم المستشفى (تجريبي)</h2>
-          <p style="color: var(--text-muted); font-size: 0.88rem;">جرّب تعديل عدد الأسرّة الفاضية وشوف التحديث الفوري في الموقع</p>
+          <h2 id="adminModalTitle">لوحة تحكم المستشفى (تجريبي)</h2>
+          <p id="adminModalDesc" style="color: var(--text-muted); font-size: 0.88rem;">جرّب تعديل عدد الأسرّة الفاضية وشوف التحديث الفوري في الموقع</p>
         </div>
         <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
       </div>
 
       <div class="filter-group" style="margin-bottom: 16px;">
-        <label for="adminHospitalSelect">اختر المستشفى</label>
+        <label for="adminHospitalSelect" id="adminSelectLabel">اختر المستشفى</label>
         <select id="adminHospitalSelect"></select>
       </div>
 
