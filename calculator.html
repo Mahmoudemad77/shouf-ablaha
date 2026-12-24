@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | حاسبة تكاليف الإقامة والعناية</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>🧮 حاسبة تكاليف الإقامة والعناية المركزة</h1>
+      <p>احسب التكلفة التقديرية الكاملة قبل ما تتحرك: سعر الليالي + التأمين المطلوب + رسوم الطوارئ + سرير المرافق + خصم التأمين الطبي.</p>
+    </section>
+
+    <section class="panel-card">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="calcHosp">اختر المستشفى</label>
+          <select id="calcHosp"></select>
+        </div>
+        <div class="filter-group">
+          <label for="calcDept">القسم / الغرفة</label>
+          <select id="calcDept"></select>
+        </div>
+        <div class="filter-group">
+          <label for="calcNights">عدد الليالي المتوقعة</label>
+          <input type="number" id="calcNights" min="1" max="90" value="4" />
+        </div>
+        <div class="filter-group">
+          <label for="calcCoverage">نسبة تغطية التأمين الطبي (%)</label>
+          <input type="number" id="calcCoverage" min="0" max="100" step="10" value="0" />
+        </div>
+      </div>
+      <label class="checkbox-row" style="margin-top: 12px;">
+        <input type="checkbox" id="calcCompanion" />
+        <span>إضافة سرير مرافق</span>
+      </label>
+
+      <div id="calcOutput" class="estimator-result" style="margin-top: 20px;"></div>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("calculator.html");
+    const hospitals = loadHospitals();
+    const params = new URLSearchParams(window.location.search);
+
+    const hospSel = document.getElementById("calcHosp");
+    const deptSel = document.getElementById("calcDept");
+    const nightsEl = document.getElementById("calcNights");
+    const covEl = document.getElementById("calcCoverage");
+    const compEl = document.getElementById("calcCompanion");
+    const outEl = document.getElementById("calcOutput");
+
+    hospSel.innerHTML = hospitals.map(h => `<option value="${h.id}">${getHospNameShared(h)}</option>`).join("");
+    if (params.get("id")) hospSel.value = params.get("id");
+
+    function populateDepts() {
+      const h = hospitals.find(x => x.id === hospSel.value);
+      deptSel.innerHTML = Object.entries(h.departments)
+        .filter(([, d]) => d.total > 0)
+        .map(([k, d]) => `<option value="${k}">${getDeptLabelShared(d)} (${formatMoneyShared(d.price)})</option>`)
+        .join("");
+      calculate();
+    }
+
+    function calculate() {
+      const h = hospitals.find(x => x.id === hospSel.value);
+      const d = h.departments[deptSel.value];
+      const nights = Math.max(1, Number(nightsEl.value) || 1);
+      const cov = Math.min(100, Math.max(0, Number(covEl.value) || 0));
+      const compCost = compEl.checked ? h.companionBedPrice * nights : 0;
+      const gross = d.price * nights + compCost + h.erFee;
+      const net = Math.round(gross * (1 - cov / 100));
+
+      outEl.innerHTML = `
+        <div>
+          <div style="font-size:0.86rem;">التكلفة التقديرية الإجمالية (${nights} ليالي):</div>
+          <strong style="font-size:1.5rem; color:var(--accent);">${formatMoneyShared(net)}</strong>
+          ${cov > 0 ? `<div style="font-size:0.82rem; color:var(--text-muted);">قبل التأمين: ${formatMoneyShared(gross)} (تغطية ${cov}%)</div>` : ""}
+        </div>
+        <div>
+          <div style="font-size:0.86rem;">التأمين المطلوب عند الدخول (Deposit):</div>
+          <strong style="font-size:1.2rem;">${formatMoneyShared(d.deposit)}</strong>
+        </div>
+        <a href="hospital.html?id=${h.id}" class="btn btn-primary">فتح ملف المستشفى</a>
+      `;
+    }
+
+    hospSel.addEventListener("change", populateDepts);
+    [deptSel, nightsEl, covEl, compEl].forEach(el => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+    populateDepts();
+  </script>
+</body>
+</html>

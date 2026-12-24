@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | الأسئلة الشائعة والتواصل</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>❓ الأسئلة الشائعة وانضمام المستشفيات</h1>
+      <p>إجابات سريعة على أكثر الأسئلة شيوعاً، ونموذج تواصل لضم مستشفى جديد أو الإبلاغ عن تحديث.</p>
+    </section>
+
+    <section class="panel-card">
+      <details class="faq-item" open>
+        <summary>هل البيانات والأسعار بتتحدث لحظة بلحظة؟</summary>
+        <p>كل مستشفى لديه بوابة تحديث سريعة، وتظهر على كل بطاقة شارة توضح وقت آخر تحديث (منذ X دقيقة) لضمان الشفافية.</p>
+      </details>
+      <details class="faq-item">
+        <summary>هل الخدمة مجانية للمرضى؟</summary>
+        <p>نعم، البحث والمقارنة وحاسبة التكلفة وطلب الحجز المبدئي مجاني بالكامل للمرضى وأسرهم دون أي رسوم.</p>
+      </details>
+      <details class="faq-item">
+        <summary>هل طلب الحجز المبدئي بيضمن السرير فوراً؟</summary>
+        <p>طلب الحجز المبدئي يعطيك رقم متابعة (#SHF) ويسجّل بياناتك، لكن يُنصح بالاتصال المباشر برقم الطوارئ الظاهر لتأكيد التثبيت أثناء تحركك.</p>
+      </details>
+      <details class="faq-item">
+        <summary>إزاي مستشفى خاص أو خيري ينضم للمنصة؟</summary>
+        <p>يمكن لإدارة المستشفى إرسال بياناتها من النموذج بالأسفل ليتم تفعيل حسابها على بوابة المستشفيات.</p>
+      </details>
+    </section>
+
+    <section class="panel-card">
+      <h2 style="margin-bottom: 12px;">📩 تواصل معنا / طلب انضمام مستشفى</h2>
+      <form id="contactForm" class="hold-form">
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label for="cName">الاسم / اسم المستشفى</label>
+            <input type="text" id="cName" required placeholder="مثلاً: مستشفى الأمل التخصصي" />
+          </div>
+          <div class="filter-group">
+            <label for="cPhone">رقم الهاتف</label>
+            <input type="tel" id="cPhone" required placeholder="010xxxxxxxx" />
+          </div>
+          <div class="filter-group">
+            <label for="cMsg">الرسالة أو التفاصيل</label>
+            <input type="text" id="cMsg" required placeholder="تفاصيل التخصصات أو الاستفسار" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 12px;">إرسال الطلب</button>
+        <div id="cConfirm" class="hold-confirmation hidden"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("faq.html");
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      const box = document.getElementById("cConfirm");
+      box.classList.remove("hidden");
+      box.textContent = `✅ تم استلام رسالتك بنجاح يا ${name}، وسيتواصل معك فريق شوف قبلها قريباً.`;
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

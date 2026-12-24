@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | ملف المستشفى الكامل</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container" style="padding-top: 24px;">
+    <div style="margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+      <a href="index.html" class="btn">← العودة لكل المستشفيات</a>
+      <select id="hospitalSwitcher" class="btn" style="padding: 8px 12px;"></select>
+    </div>
+    <div id="hospitalProfileContainer"></div>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("hospital.html");
+    const hospitals = loadHospitals();
+    const params = new URLSearchParams(window.location.search);
+    let currentId = params.get("id") || hospitals[0].id;
+
+    const switcher = document.getElementById("hospitalSwitcher");
+    switcher.innerHTML = hospitals.map(h => `<option value="${h.id}" ${h.id === currentId ? "selected" : ""}>${getHospNameShared(h)}</option>`).join("");
+    switcher.addEventListener("change", () => {
+      window.location.search = `?id=${switcher.value}`;
+    });
+
+    function renderProfile() {
+      const h = hospitals.find(x => x.id === currentId) || hospitals[0];
+      const deptEntries = Object.entries(h.departments).filter(([, d]) => d.total > 0);
+      const rows = deptEntries.map(([, d]) => `
+        <tr>
+          <td><strong>${getDeptLabelShared(d)}</strong></td>
+          <td class="${bedStatusClassShared(d.available)}"><strong>${d.available}</strong> / ${d.total}</td>
+          <td>${formatMoneyShared(d.price)}</td>
+          <td>${formatMoneyShared(d.deposit)}</td>
+        </tr>
+      `).join("");
+
+      const deptOpts = deptEntries.map(([k, d]) => `<option value="${k}">${getDeptLabelShared(d)} (${formatMoneyShared(d.price)})</option>`).join("");
+
+      document.getElementById("hospitalProfileContainer").innerHTML = `
+        <div class="panel-card">
+          <div class="card-header">
+            <div>
+              <h1>${getHospNameShared(h)}</h1>
+              <p style="color: var(--text-muted);">📍 ${sharedLang === "en" && h.address_en ? h.address_en : h.address} • <span class="rating-pill">★ ${h.rating} (${h.reviewsCount})</span></p>
+            </div>
+            <span class="badge badge-type">${getHospTypeShared(h)}</span>
+          </div>
+          <div class="quick-info-strip" style="margin-top: 12px;">
+            <span class="quick-chip">🫁 ${sharedLang === "en" ? "Ventilators" : "أجهزة تنفس صناعي"}: <strong>${h.ventilatorsAvailable}</strong></span>
+            <span class="quick-chip">🚑 ${sharedLang === "en" ? "ER Fee" : "رسوم الطوارئ"}: <strong>${formatMoneyShared(h.erFee)}</strong></span>
+            <span class="quick-chip">🛏️ ${sharedLang === "en" ? "Companion Bed" : "سرير مرافق"}: <strong>${formatMoneyShared(h.companionBedPrice)}</strong></span>
+            <span class="quick-chip">⏱ ${sharedLang === "en" ? `Updated ${h.lastUpdatedMinutes}m ago` : `آخر تحديث منذ ${h.lastUpdatedMinutes} دقيقة`}</span>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+            <a href="tel:${h.phone}" class="btn btn-primary">📞 ${h.phone}</a>
+            <a href="tel:${h.emergencyPhone}" class="btn">🚑 ${h.emergencyPhone}</a>
+            <a href="${h.mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn">🗺️ ${sharedLang === "en" ? "Google Maps" : "الخريطة"}</a>
+            <a href="calculator.html?id=${h.id}" class="btn">🧮 ${sharedLang === "en" ? "Open Cost Calculator" : "حاسبة التكلفة"}</a>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 style="margin-bottom: 10px;">🛏️ ${sharedLang === "en" ? "Available Beds & Pricing" : "الأسرّة الفاضية والأسعار"}</h2>
+          <table class="detail-table">
+            <thead><tr><th>${sharedLang === "en" ? "Department" : "القسم"}</th><th>${sharedLang === "en" ? "Available" : "المتاح"}</th><th>${sharedLang === "en" ? "Nightly Rate" : "سعر الليلة"}</th><th>${sharedLang === "en" ? "Deposit" : "التأمين"}</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <h2 style="margin-bottom: 10px;">🚨 ${sharedLang === "en" ? "Quick Emergency Bed Hold Request" : "طلب حجز سرير طوارئ مبدئي"}</h2>
+          <form id="pageHoldForm" class="hold-form">
+            <div class="filters-grid">
+              <div class="filter-group">
+                <label for="pHoldName">${sharedLang === "en" ? "Patient / Caller Name" : "اسم المريض أو المرافق"}</label>
+                <input type="text" id="pHoldName" required placeholder="${sharedLang === "en" ? "e.g., Karim Ahmed" : "مثلاً: كريم أحمد"}" />
+              </div>
+              <div class="filter-group">
+                <label for="pHoldPhone">${sharedLang === "en" ? "Mobile Number" : "رقم الموبايل"}</label>
+                <input type="tel" id="pHoldPhone" required placeholder="010xxxxxxxx" />
+              </div>
+              <div class="filter-group">
+                <label for="pHoldDept">${sharedLang === "en" ? "Department" : "القسم المطلوب"}</label>
+                <select id="pHoldDept">${deptOpts}</select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 12px;">📩 ${sharedLang === "en" ? "Submit Bed Hold" : "تأكيد طلب الحجز"}</button>
+            <div id="pHoldConfirm" class="hold-confirmation hidden"></div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h2 style="margin-bottom: 10px;">🩺 ${sharedLang === "en" ? "Specialties, Amenities & Insurance" : "التخصصات والتجهيزات وشركات التأمين"}</h2>
+          <p style="margin-bottom: 8px;"><strong>${sharedLang === "en" ? "Specialties:" : "التخصصات:"}</strong> ${(h.specialties || []).join(" • ")}</p>
+          <p style="margin-bottom: 8px;"><strong>${sharedLang === "en" ? "Amenities:" : "التجهيزات:"}</strong> ${(h.amenities || []).join(" • ")}</p>
+          <p style="margin-bottom: 8px;"><strong>${sharedLang === "en" ? "Visiting Hours:" : "مواعيد الزيارة:"}</strong> ${h.visitingHours}</p>
+          <div class="insurance-tags" style="margin-top: 10px;">
+            ${h.insurance.map(ins => `<span class="ins-tag">${ins}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("pageHoldForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const caller = document.getElementById("pHoldName").value.trim();
+        const phone = document.getElementById("pHoldPhone").value.trim();
+        const dept = h.departments[document.getElementById("pHoldDept").value];
+        const refCode = `SHF-${Math.floor(1000 + Math.random() * 9000)}`;
+        const holds = JSON.parse(localStorage.getItem("ehr_holds") || "[]");
+        holds.push({ refCode, hospitalId: h.id, caller, phone, dept: dept.label, createdAt: new Date().toISOString() });
+        localStorage.setItem("ehr_holds", JSON.stringify(holds));
+        const box = document.getElementById("pHoldConfirm");
+        box.classList.remove("hidden");
+        box.innerHTML = `✅ #${refCode} — ${caller} (${getDeptLabelShared(dept)}) • <a href="bookings.html">${sharedLang === "en" ? "View in My Requests" : "عرض في طلباتي"}</a>`;
+      });
+    }
+
+    renderProfile();
+  </script>
+</body>
+</html>

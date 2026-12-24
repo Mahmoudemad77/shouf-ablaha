@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | مقارنة المستشفيات</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>⚖️ مقارنة المستشفيات جنباً إلى جنب</h1>
+      <p>اختر حتى 3 مستشفيات وقارن بين الأسرّة الفاضية، أسعار الليلة، مبلغ التأمين، وأجهزة التنفس الصناعي في جدول واحد.</p>
+    </section>
+
+    <section class="panel-card">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="cmp1">المستشفى الأول</label>
+          <select id="cmp1"></select>
+        </div>
+        <div class="filter-group">
+          <label for="cmp2">المستشفى الثاني</label>
+          <select id="cmp2"></select>
+        </div>
+        <div class="filter-group">
+          <label for="cmp3">المستشفى الثالث</label>
+          <select id="cmp3"></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card" style="overflow-x: auto;">
+      <table id="compareTable" class="detail-table"></table>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("compare.html");
+    const hospitals = loadHospitals();
+    const selects = [document.getElementById("cmp1"), document.getElementById("cmp2"), document.getElementById("cmp3")];
+
+    selects.forEach((sel, idx) => {
+      sel.innerHTML = hospitals.map(h => `<option value="${h.id}">${getHospNameShared(h)}</option>`).join("");
+      sel.selectedIndex = idx;
+      sel.addEventListener("change", renderCompareTable);
+    });
+
+    function renderCompareTable() {
+      const selected = selects.map(s => hospitals.find(h => h.id === s.value)).filter(Boolean);
+      const row = (label, fn) => `<tr><td><strong>${label}</strong></td>${selected.map(h => `<td>${fn(h)}</td>`).join("")}</tr>`;
+      document.getElementById("compareTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>المعيار</th>
+            ${selected.map(h => `<th><a href="hospital.html?id=${h.id}" style="color:var(--accent); text-decoration:none;">${getHospNameShared(h)}</a></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${row("المحافظة / المنطقة", h => getHospLocShared(h))}
+          ${row("النوع والتقييم", h => `${getHospTypeShared(h)} • ★ ${h.rating}`)}
+          ${row("العناية المركزة (ICU)", h => h.departments.icu ? `${h.departments.icu.available} متاح — ${formatMoneyShared(h.departments.icu.price)}` : "-")}
+          ${row("تأمين العناية (Deposit)", h => h.departments.icu ? formatMoneyShared(h.departments.icu.deposit) : "-")}
+          ${row("غرفة عادية فردية", h => h.departments.regular ? `${h.departments.regular.available} متاح — ${formatMoneyShared(h.departments.regular.price)}` : "-")}
+          ${row("حضّانات الأطفال", h => h.departments.nicu ? `${h.departments.nicu.available} متاح — ${formatMoneyShared(h.departments.nicu.price)}` : "-")}
+          ${row("أجهزة التنفس الصناعي", h => `${h.ventilatorsAvailable}`)}
+          ${row("رسوم الطوارئ", h => formatMoneyShared(h.erFee))}
+          ${row("سرير المرافق", h => formatMoneyShared(h.companionBedPrice))}
+          ${row("شركات التأمين", h => h.insurance.slice(0, 4).join("، "))}
+          ${row("اتصال", h => `<a href="tel:${h.phone}" class="btn btn-primary">📞 ${h.phone}</a>`)}
+        </tbody>
+      `;
+    }
+
+    renderCompareTable();
+  </script>
+</body>
+</html>

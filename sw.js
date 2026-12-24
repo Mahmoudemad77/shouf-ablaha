@@ -1,8 +1,19 @@
-const CACHE_NAME = "shouf-ablaha-v4";
+const CACHE_NAME = "shouf-ablaha-v5";
 const ASSETS = [
   "./",
   "./index.html",
+  "./hospital.html",
+  "./emergency.html",
+  "./compare.html",
+  "./calculator.html",
+  "./insurance.html",
+  "./governorates.html",
+  "./bookings.html",
+  "./hospital-portal.html",
+  "./about.html",
+  "./faq.html",
   "./styles.css",
+  "./common.js",
   "./app.js",
   "./data.js",
   "./icon.svg",

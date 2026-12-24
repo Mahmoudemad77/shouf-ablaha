@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | بوابة تحديث المستشفيات</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>🏥 بوابة إدارة المستشفيات (تحديث الأسرّة والأسعار)</h1>
+      <p>لوحة تحكم لموظف الاستقبال أو إدارة الطوارئ لتحديث عدد الأسرّة المتاحة لحظياً والظهور المباشر للمرضى.</p>
+    </section>
+
+    <section class="panel-card">
+      <div class="filter-group" style="max-width: 460px; margin-bottom: 18px;">
+        <label for="portalHospitalSelect">اختر المستشفى</label>
+        <select id="portalHospitalSelect"></select>
+      </div>
+      <div id="portalDepts"></div>
+      <div id="portalSavedMsg" class="hold-confirmation hidden"></div>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("hospital-portal.html");
+    let hospitals = loadHospitals();
+    const sel = document.getElementById("portalHospitalSelect");
+    const container = document.getElementById("portalDepts");
+    const msg = document.getElementById("portalSavedMsg");
+
+    sel.innerHTML = hospitals.map(h => `<option value="${h.id}">${getHospNameShared(h)}</option>`).join("");
+
+    function renderPortal() {
+      const h = hospitals.find(x => x.id === sel.value);
+      container.innerHTML = Object.entries(h.departments)
+        .filter(([, d]) => d.total > 0)
+        .map(([k, d]) => `
+          <div class="admin-row">
+            <div>
+              <strong>${getDeptLabelShared(d)}</strong>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">السعر: ${formatMoneyShared(d.price)} • التأمين: ${formatMoneyShared(d.deposit)}</div>
+            </div>
+            <div class="admin-controls">
+              <button class="qty-btn" onclick="changePortalBed('${h.id}','${k}',-1)">-</button>
+              <span style="min-width: 60px; text-align: center; font-weight: 800;">${d.available} / ${d.total}</span>
+              <button class="qty-btn" onclick="changePortalBed('${h.id}','${k}',1)">+</button>
+            </div>
+          </div>
+        `).join("");
+    }
+
+    window.changePortalBed = function (hospId, deptKey, delta) {
+      const h = hospitals.find(x => x.id === hospId);
+      const d = h.departments[deptKey];
+      const next = d.available + delta;
+      if (next < 0 || next > d.total) return;
+      d.available = next;
+      h.lastUpdatedMinutes = 1;
+      localStorage.setItem("ehr_hospitals", JSON.stringify(hospitals));
+      renderPortal();
+      msg.classList.remove("hidden");
+      msg.textContent = `✅ تم تحديث ${getDeptLabelShared(d)} في ${getHospNameShared(h)} إلى ${next} سرير متاح.`;
+    };
+
+    sel.addEventListener("change", renderPortal);
+    renderPortal();
+  </script>
+</body>
+</html>

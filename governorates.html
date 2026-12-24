@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | دليل المحافظات والمستشفيات</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>🗺️ دليل المستشفيات حسب المحافظة</h1>
+      <p>استعرض إحصائيات الأسرّة الفاضية ومتوسط الأسعار في كل محافظة داخل مصر، واضغط على أي محافظة لعرض مستشفياتها.</p>
+    </section>
+
+    <section id="govSummaryGrid" class="cards-grid-3"></section>
+    <section id="govHospitalsSection" class="panel-card hidden">
+      <h2 id="govSelectedTitle" style="margin-bottom: 14px;"></h2>
+      <div id="govHospitalsGrid" class="hospitals-grid"></div>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("governorates.html");
+    const hospitals = loadHospitals();
+    const govs = [...new Set(hospitals.map(h => h.governorate))];
+
+    document.getElementById("govSummaryGrid").innerHTML = govs.map(gov => {
+      const list = hospitals.filter(h => h.governorate === gov);
+      const icuAvail = list.reduce((s, h) => s + (h.departments.icu?.available || 0), 0);
+      const regAvail = list.reduce((s, h) => s + (h.departments.regular?.available || 0), 0);
+      return `
+        <div class="panel-card" style="margin-bottom: 0; cursor: pointer;" onclick="showGov('${gov}')">
+          <h3>📍 ${gov}</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin: 6px 0 12px;">${list.length} مستشفى مسجلة</p>
+          <div class="quick-info-strip">
+            <span class="quick-chip beds-ok">ICU: <strong>${icuAvail}</strong></span>
+            <span class="quick-chip">غرف عادية: <strong>${regAvail}</strong></span>
+          </div>
+          <button class="btn btn-primary" style="margin-top: 14px; width: 100%; justify-content: center;">عرض المستشفيات</button>
+        </div>
+      `;
+    }).join("");
+
+    window.showGov = function (gov) {
+      const list = hospitals.filter(h => h.governorate === gov);
+      document.getElementById("govHospitalsSection").classList.remove("hidden");
+      document.getElementById("govSelectedTitle").textContent = `مستشفيات محافظة ${gov} (${list.length})`;
+      document.getElementById("govHospitalsGrid").innerHTML = list.map(h => `
+        <article class="hospital-card">
+          <div class="card-top-actions">
+            <span class="badge badge-type">${getHospTypeShared(h)}</span>
+            <span class="rating-pill">★ ${h.rating}</span>
+          </div>
+          <h3>${getHospNameShared(h)}</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">${h.address}</p>
+          <div class="quick-info-strip">
+            <span class="quick-chip">ICU: <strong>${h.departments.icu?.available ?? 0}</strong></span>
+            <span class="quick-chip">💰 ${formatMoneyShared(h.departments.icu?.price ?? 0)}</span>
+          </div>
+          <div class="card-footer">
+            <a href="tel:${h.phone}" class="btn">📞 ${h.phone}</a>
+            <a href="hospital.html?id=${h.id}" class="btn btn-primary">التفاصيل والحجز</a>
+          </div>
+        </article>
+      `).join("");
+      document.getElementById("govHospitalsSection").scrollIntoView({ behavior: "smooth" });
+    };
+  </script>
+</body>
+</html>

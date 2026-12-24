@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | طلباتي والمفضلة</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>❤️ المفضلة وطلبات الحجز المبدئي</h1>
+      <p>تابع أرقام الحجز المبدئي التي قمت بتسجيلها والمستشفيات المحفوظة في المفضلة للوصول السريع.</p>
+    </section>
+
+    <section class="panel-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+        <h2>📩 طلبات الحجز المبدئي المسجلة</h2>
+        <button id="clearHoldsBtn" class="btn">مسح السجل</button>
+      </div>
+      <div id="holdsContainer"></div>
+    </section>
+
+    <section class="panel-card">
+      <h2 style="margin-bottom: 12px;">❤️ المستشفيات المحفوظة في المفضلة</h2>
+      <div id="favsContainer" class="hospitals-grid"></div>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("bookings.html");
+    const hospitals = loadHospitals();
+
+    function renderBookings() {
+      const holds = JSON.parse(localStorage.getItem("ehr_holds") || "[]");
+      const holdsEl = document.getElementById("holdsContainer");
+      if (holds.length === 0) {
+        holdsEl.innerHTML = `<p style="color: var(--text-muted);">لا توجد طلبات حجز مسجلة بعد. افتح أي مستشفى لتسجيل طلب حجز سرير مبدئي.</p>`;
+      } else {
+        holdsEl.innerHTML = holds.slice().reverse().map(item => {
+          const h = hospitals.find(x => x.id === item.hospitalId);
+          return `
+            <div class="admin-row">
+              <div>
+                <strong>#${item.refCode} — ${h ? getHospNameShared(h) : item.hospitalId}</strong>
+                <div style="font-size: 0.84rem; color: var(--text-muted);">${item.caller} • ${item.phone} • ${item.dept}</div>
+              </div>
+              ${h ? `<a href="hospital.html?id=${h.id}" class="btn btn-primary">فتح المستشفى</a>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      const favIds = JSON.parse(localStorage.getItem("ehr_favorites") || "[]");
+      const favHosp = hospitals.filter(h => favIds.includes(h.id));
+      const favsEl = document.getElementById("favsContainer");
+      if (favHosp.length === 0) {
+        favsEl.innerHTML = `<div class="empty-state"><p>لم تحفظ أي مستشفى في المفضلة بعد.</p></div>`;
+      } else {
+        favsEl.innerHTML = favHosp.map(h => `
+          <article class="hospital-card">
+            <h3>${getHospNameShared(h)}</h3>
+            <p style="color: var(--text-muted); font-size: 0.86rem;">📍 ${getHospLocShared(h)}</p>
+            <div class="quick-info-strip">
+              <span class="quick-chip">ICU: <strong>${h.departments.icu?.available ?? 0}</strong></span>
+              <span class="quick-chip">💰 ${formatMoneyShared(h.departments.icu?.price ?? 0)}</span>
+            </div>
+            <div class="card-footer">
+              <a href="tel:${h.phone}" class="btn">📞 ${h.phone}</a>
+              <a href="hospital.html?id=${h.id}" class="btn btn-primary">التفاصيل</a>
+            </div>
+          </article>
+        `).join("");
+      }
+    }
+
+    document.getElementById("clearHoldsBtn").addEventListener("click", () => {
+      localStorage.removeItem("ehr_holds");
+      renderBookings();
+    });
+
+    renderBookings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | عن المشروع والرؤية</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>ℹ️ عن منصة «شوف قبلها»</h1>
+      <p>منصة مصرية تهدف لتقليل وقت البحث في حالات الطوارئ وتوفير شفافية كاملة في أسعار الإقامة والعناية المركزة قبل التوجه للمستشفى.</p>
+    </section>
+
+    <section class="cards-grid-3">
+      <div class="panel-card">
+        <h3>⏱️ توفير وقت الطوارئ</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px;">بدل ما تلف على ٣ أو ٤ مستشفيات عشان تلاقي سرير عناية مركزة فاضي، بتشوف المتاح في كل منطقة من موبايلك في ثواني.</p>
+      </div>
+      <div class="panel-card">
+        <h3>💰 شفافية الأسعار والتأمين</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px;">بتعرف سعر الليلة ومبلغ التأمين المطلوب (Deposit) ورسوم الطوارئ قبل ما تتحرك عشان تتجنب أي صدمة مالية عند الحسابات.</p>
+      </div>
+      <div class="panel-card">
+        <h3>🏥 تكامل مع المستشفيات</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px;">بوابة خاصة لكل مستشفى لتحديث عدد الأسرّة الفاضية لحظياً مع شارة توضح وقت آخر تحديث.</p>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <h2>📊 إحصائيات المنصة الحالية</h2>
+      <div id="aboutStats" class="stats-bar" style="margin-bottom: 0;"></div>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("about.html");
+    const hospitals = loadHospitals();
+    const govs = new Set(hospitals.map(h => h.governorate)).size;
+    const totalIcu = hospitals.reduce((s, h) => s + (h.departments.icu?.available || 0), 0);
+    const totalVents = hospitals.reduce((s, h) => s + (h.ventilatorsAvailable || 0), 0);
+    document.getElementById("aboutStats").innerHTML = `
+      <div class="stat-card"><span class="stat-value">${hospitals.length}</span><span class="stat-label">مستشفى مسجلة</span></div>
+      <div class="stat-card"><span class="stat-value">${govs}</span><span class="stat-label">محافظة مغطاة</span></div>
+      <div class="stat-card"><span class="stat-value">${totalIcu}</span><span class="stat-label">سرير عناية متاح</span></div>
+      <div class="stat-card"><span class="stat-value">${totalVents}</span><span class="stat-label">جهاز تنفس صناعي</span></div>
+    `;
+  </script>
+</body>
+</html>

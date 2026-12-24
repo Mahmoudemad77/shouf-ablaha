@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | دليل شركات التأمين الطبي</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>🛡️ دليل شركات التأمين الطبي والتغطية</h1>
+      <p>اختر شركة التأمين الطبي الخاصة بك أو التأمين الصحي الشامل لعرض جميع المستشفيات المتعاقدة معها وأسعارها.</p>
+    </section>
+
+    <section class="panel-card">
+      <div id="insuranceChips" class="quick-presets" style="justify-content: flex-start;"></div>
+    </section>
+
+    <section id="insHospitalsGrid" class="hospitals-grid"></section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("insurance.html");
+    const hospitals = loadHospitals();
+    const providers = [...new Set(hospitals.flatMap(h => h.insurance || []))].sort();
+    let selectedIns = providers[0];
+
+    const chipsEl = document.getElementById("insuranceChips");
+    const gridEl = document.getElementById("insHospitalsGrid");
+
+    function renderChips() {
+      chipsEl.innerHTML = providers.map(p => `
+        <button class="preset-chip ${p === selectedIns ? "active" : ""}" onclick="selectIns('${p.replace(/'/g, "\\'")}')">${p}</button>
+      `).join("");
+    }
+
+    window.selectIns = function (p) {
+      selectedIns = p;
+      renderChips();
+      renderInsHospitals();
+    };
+
+    function renderInsHospitals() {
+      const matched = hospitals.filter(h => (h.insurance || []).includes(selectedIns));
+      gridEl.innerHTML = matched.map(h => `
+        <article class="hospital-card">
+          <div class="card-top-actions">
+            <span class="badge badge-type">${getHospTypeShared(h)}</span>
+            <span class="rating-pill">★ ${h.rating}</span>
+          </div>
+          <h3>${getHospNameShared(h)}</h3>
+          <p style="color: var(--text-muted); font-size: 0.86rem;">📍 ${getHospLocShared(h)}</p>
+          <div class="quick-info-strip">
+            <span class="quick-chip">🛏️ ICU: <strong>${h.departments.icu?.available ?? 0}</strong></span>
+            <span class="quick-chip">💰 ${formatMoneyShared(h.departments.icu?.price ?? 0)}</span>
+          </div>
+          <div class="card-footer">
+            <span class="badge badge-fresh">✓ يقبل ${selectedIns}</span>
+            <a href="hospital.html?id=${h.id}" class="btn btn-primary">التفاصيل والحجز</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    renderChips();
+    renderInsHospitals();
+  </script>
+</body>
+</html>

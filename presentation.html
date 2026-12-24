@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shouf Ablaha — Pitch Presentation (EN)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #253352;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .controls { display: flex; gap: 10px; align-items: center; }
+    button, a.btn {
+      background: #1b2640;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    button:hover, a.btn:hover { border-color: var(--accent); }
+    .btn-primary { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+    .stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+    }
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .slide.active { display: block; }
+    .kicker {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 2.5rem; margin-bottom: 16px; line-height: 1.2; }
+    h2 { font-size: 2rem; margin-bottom: 18px; line-height: 1.25; }
+    p, li { font-size: 1.12rem; line-height: 1.7; color: #cbd5e1; }
+    ul { padding-left: 22px; display: grid; gap: 10px; }
+    .quote {
+      margin: 16px 0;
+      padding: 16px 20px;
+      border-left: 4px solid var(--accent);
+      background: #0b1120;
+      border-radius: 10px;
+      font-style: italic;
+      color: #f8fafc;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+    .box {
+      background: #1b2640;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .box h3 { color: var(--accent); margin-bottom: 6px; font-size: 1.1rem; }
+    @media (max-width: 700px) {
+      .slide { padding: 26px; }
+      h1 { font-size: 1.8rem; }
+      h2 { font-size: 1.45rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Shouf Ablaha (شوف قبلها) — Pitch Deck</strong>
+    <div class="controls">
+      <span id="slideCounter" style="color: var(--muted); font-weight: 700;">1 / 8</span>
+      <button onclick="prevSlide()">← Prev</button>
+      <button class="btn-primary" onclick="nextSlide()">Next →</button>
+      <a class="btn" href="index.html">Open App</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="slide active">
+      <div class="kicker">Slide 1 • Introduction</div>
+      <h1>Shouf Ablaha (شوف قبلها)</h1>
+      <p style="font-size: 1.3rem; color: #38bdf8; font-weight: 700; margin-bottom: 18px;">Know Empty Beds & Exact Prices Before You Move</p>
+      <p>A real-time, mobile-first web platform bringing bed availability and full price transparency to hospitals across Egypt.</p>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Slide 2 • The Story</div>
+      <h2>2:00 AM Emergency...</h2>
+      <p>Your phone rings. Someone you love needs an <strong>ICU bed immediately</strong>. You rush to the nearest hospital, only to hear:</p>
+      <div class="quote">"We are sorry, our ICU is completely full. Zero empty beds."</div>
+      <p>After driving to two more hospitals, you finally find a bed—only to face a second shock at billing:</p>
+      <div class="quote">"12,000 EGP per night, and we need a 30,000 EGP deposit right now."</div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Slide 3 • The Problem</div>
+      <h2>Two Simultaneous Blind Spots</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>1. Availability Blind Spot</h3>
+          <p>Families waste critical emergency minutes driving blindly from hospital to hospital looking for an empty ICU or NICU bed.</p>
+        </div>
+        <div class="box">
+          <h3>2. Financial Blind Spot</h3>
+          <p>Nightly rates, upfront deposits, ER fees, and accepted insurance are unknown until you arrive at reception.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Slide 4 • The Solution</div>
+      <h2>Instant Clarity in 5 Seconds</h2>
+      <ul>
+        <li><strong>Web-First PWA:</strong> Opens instantly from any browser—no app download required during an emergency.</li>
+        <li><strong>Live Bed Counts:</strong> ICU, CCU, Intermediate Care, Regular Rooms, VIP Suites, and NICU Incubators.</li>
+        <li><strong>Transparent Costs:</strong> Exact nightly price, deposit, ER fee, companion bed rate, and insurance coverage.</li>
+        <li><strong>Freshness Badge:</strong> Shows "Updated X minutes ago" plus direct emergency hotlines.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Slide 5 • Platform Architecture</div>
+      <h2>11+ Dedicated Pages Built & Live</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>For Patients & Families</h3>
+          <p>Smart Search & Map, Hospital Profiles, Emergency Hotlines (123/137), Side-by-Side Comparison, Stay Cost Calculator, Insurance & Governorates Directories, Bed Hold Requests.</p>
+        </div>
+        <div class="box">
+          <h3>For Hospitals</h3>
+          <p>Hospital Admin Portal for one-click bed updates, bilingual AR/EN interface, Dark & Light modes, and offline-ready PWA.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Slide 6 • Real Example</div>
+      <h2>How It Works in Practice</h2>
+      <ul>
+        <li>Kareem needs an ICU bed in Cairo under <strong>9,000 EGP/night</strong> that accepts <strong>AXA</strong>.</li>
+        <li>He filters by Governorate (Cairo), Insurance (AXA), Department (ICU), and Max Budget.</li>
+        <li>Sees <strong>Dar Al Fouad - Nasr City</strong>: 2 ICU beds, 8,500 EGP/night, 20,000 EGP deposit, updated 6m ago.</li>
+        <li>Submits a <strong>Bed Hold Request</strong> and calls emergency reception while on the way.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Slide 7 • Sustainability & Business Model</div>
+      <h2>Win-Win for Patients & Hospitals</h2>
+      <ul>
+        <li><strong>Hospital Incentive:</strong> Private hospitals receive pre-qualified patients who already know and accept their pricing.</li>
+        <li><strong>Public & Charity Support:</strong> Covers state-funded, Universal Health Insurance (15344), and free hospitals (57357, Magdi Yacoub, Baheya, Al Nas).</li>
+        <li><strong>Revenue Model:</strong> Hospital Portal SaaS, featured listings, and insurance referral partnerships.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <div class="kicker">Slide 8 • Closing</div>
+      <h2>No More Blind Emergency Drives</h2>
+      <p style="font-size: 1.25rem; margin-bottom: 24px;">Every emergency minute matters. Every family deserves clarity before they move.</p>
+      <a class="btn btn-primary" href="https://mahmoudemad77.github.io/shouf-ablaha/" target="_blank" rel="noopener noreferrer">Open Live Prototype</a>
+    </section>
+  </main>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    let current = 0;
+    function showSlide(i) {
+      slides[current].classList.remove("active");
+      current = (i + slides.length) % slides.length;
+      slides[current].classList.add("active");
+      document.getElementById("slideCounter").textContent = `${current + 1} / ${slides.length}`;
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") nextSlide();
+      if (e.key === "ArrowLeft") prevSlide();
+    });
+  </script>
+</body>
+</html>

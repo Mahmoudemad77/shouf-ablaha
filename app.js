@@ -780,7 +780,8 @@ window.openDetailModal = function (id) {
     </div>
 
     <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
-      <a href="tel:${h.phone}" class="btn btn-primary">📞 ${h.phone}</a>
+      <a href="hospital.html?id=${h.id}" class="btn btn-primary">📄 ${currentLang === "en" ? "Full Page" : "صفحة المستشفى"}</a>
+      <a href="tel:${h.phone}" class="btn">📞 ${h.phone}</a>
       <a href="tel:${h.emergencyPhone}" class="btn">🚑 ${h.emergencyPhone}</a>
       <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener noreferrer" class="btn btn-success">💬 WhatsApp</a>
       <a href="${h.mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn">🗺️ ${currentLang === "en" ? "Map" : "الخريطة"}</a>

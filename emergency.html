@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شوف قبلها | دليل الطوارئ والأرقام الساخنة في مصر</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="sharedNavbar" class="navbar"></header>
+
+  <main class="container">
+    <section class="page-header">
+      <h1>🚨 دليل الطوارئ السريع في مصر</h1>
+      <p>أرقام الإسعاف والرعاية المركزة الرسمية، مع قائمة المستشفيات اللي فيها أسرّة عناية مركزة متاحة دلوقتي حالاً.</p>
+    </section>
+
+    <section class="cards-grid-3">
+      <div class="panel-card" style="border-color: var(--danger);">
+        <h3>🚑 هيئة الإسعاف المصرية</h3>
+        <p style="font-size: 2rem; font-weight: 800; color: var(--danger); margin: 8px 0;">123</p>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">الخط الساخن المجاني لطلب سيارة إسعاف مجهزة في جميع محافظات مصر.</p>
+        <a href="tel:123" class="btn btn-primary" style="margin-top: 12px;">اتصال فوري بـ 123</a>
+      </div>
+
+      <div class="panel-card" style="border-color: var(--accent);">
+        <h3>🏥 منظومة الرعاية المركزة والحضّانات</h3>
+        <p style="font-size: 2rem; font-weight: 800; color: var(--accent); margin: 8px 0;">137</p>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">الخط الساخن لوزارة الصحة للبحث عن سرير رعاية مركزة أو حضّانة أو نقل حالة.</p>
+        <a href="tel:137" class="btn btn-primary" style="margin-top: 12px;">اتصال فوري بـ 137</a>
+      </div>
+
+      <div class="panel-card" style="border-color: var(--warning);">
+        <h3>🚒 الحماية المدنية والنجدة</h3>
+        <p style="font-size: 1.4rem; font-weight: 800; color: var(--warning); margin: 8px 0;">النجدة: 122 • المطافئ: 180</p>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">للحوادث والطوارئ على الطرق السريعة وداخل المدن على مدار 24 ساعة.</p>
+        <a href="tel:122" class="btn" style="margin-top: 12px;">اتصال بـ 122</a>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <h2 style="margin-bottom: 12px;">⚡ مستشفيات بها أسرّة عناية مركزة (ICU) متاحة الآن</h2>
+      <div id="erList" class="hospitals-grid"></div>
+    </section>
+  </main>
+
+  <footer id="sharedFooter" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    initSharedChrome("emergency.html");
+    const hospitals = loadHospitals().filter(h => (h.departments.icu?.available || 0) > 0);
+    document.getElementById("erList").innerHTML = hospitals.map(h => `
+      <article class="hospital-card">
+        <div class="card-top-actions">
+          <span class="badge badge-type">${getHospTypeShared(h)}</span>
+          <span class="badge badge-fresh">⏱ ${h.lastUpdatedMinutes} د</span>
+        </div>
+        <h3>${getHospNameShared(h)}</h3>
+        <p style="color: var(--text-muted); font-size: 0.86rem;">📍 ${getHospLocShared(h)}</p>
+        <div class="quick-info-strip">
+          <span class="quick-chip beds-ok">🛏️ عناية متاحة: <strong>${h.departments.icu.available}</strong></span>
+          <span class="quick-chip">💰 الليلة: <strong>${formatMoneyShared(h.departments.icu.price)}</strong></span>
+          <span class="quick-chip">🫁 تنفس: <strong>${h.ventilatorsAvailable}</strong></span>
+        </div>
+        <div class="card-footer">
+          <a href="tel:${h.emergencyPhone}" class="btn">🚑 ${h.emergencyPhone}</a>
+          <a href="hospital.html?id=${h.id}" class="btn btn-primary">ملف المستشفى</a>
+        </div>
+      </article>
+    `).join("");
+  </script>
+</body>
+</html>
